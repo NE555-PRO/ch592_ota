@@ -12,7 +12,10 @@ CONF_AUTO_INSTALL = "auto_install_on_ota_mode"
 
 # Clicking Update verifies the image before requesting OTA entry. Firmware
 # 1.4.7+ accepts a wake request; older firmware still requires the B button.
-DEFAULT_AUTO_INSTALL = True
+# 2026-12-03 fork: default OFF. Upstream default ON would auto-flash the gas
+# meter firmware on OTA-mode entry; we flash manually via the Update button or
+# the ch592_ota.flash service.
+DEFAULT_AUTO_INSTALL = False
 
 DEFAULT_DEVICE_NAME = "CH592"
 DEFAULT_FIRMWARE = "www/firmware/ch592_ota.bin"
@@ -20,8 +23,12 @@ DEFAULT_FIRMWARE = "www/firmware/ch592_ota.bin"
 # Firmware repository published by tools/publish_firmware.py.
 # Keep this list extensible so a future mirror can be added without changing
 # the coordinator.
+# 2026-12-03 fork: do NOT point at the gas-meter firmware manifest. Placeholder
+# for our own temp/hum firmware repo (publish a manifest.json there to enable
+# the 30-min auto-update polling; until then updates are manual via the flash
+# service). Missing URL fails gracefully: coordinator logs 没有可用的固件清单.
 DEFAULT_MANIFEST_URLS = (
-    "https://raw.githubusercontent.com/ChicLSJ/ch592-gas-broadcaster/main/firmware/manifest.json",
+    "https://raw.githubusercontent.com/NE555-PRO/ch592-temp-hum-ota/main/firmware/manifest.json",
 )
 DEFAULT_MANIFEST_URL = DEFAULT_MANIFEST_URLS[0]
 MANIFEST_UPDATE_INTERVAL_MINUTES = 30
