@@ -47,6 +47,10 @@ def _candidate_devices(hass) -> dict[str, str]:
         name = si.name or si.local_name or ""
         if name.startswith(DEVICE_NAME_PREFIX):
             found[f"{name} ({si.address.upper()})"] = si.address.upper()
+        elif any(k.lower().startswith("0000fcd2") for k in (si.service_data or {})):
+            # ESPHome proxies drop the scan response, so BTHome devices may
+            # surface nameless; offer them keyed by address.
+            found[f"BTHome ({si.address.upper()})"] = si.address.upper()
     return found
 
 
