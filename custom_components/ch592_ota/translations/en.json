@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "CH592 OTA",
-        "description": "Configure a CH592 gas meter. Firmware 1.4.7+ enters OTA automatically after Update is clicked. Older firmware needs B held for about 10 seconds for the first upgrade. Release B after about 5 seconds for phone settings; 5 idle seconds exits.",
+        "description": "Configure a CH592 temperature/humidity sensor. Firmware 1.4.7+ enters OTA automatically after Update is clicked.",
         "data": {
           "address": "Bluetooth address",
           "name": "Device name",
@@ -58,23 +58,6 @@
       },
       "abort_ota": {
         "name": "Abort OTA"
-      },
-      "write_gas": {
-        "name": "Write gas value"
-      },
-      "write_threshold": {
-        "name": "Write pulse threshold"
-      },
-      "cancel_pending": {
-        "name": "Cancel pending writes"
-      }
-    },
-    "number": {
-      "gas_target": {
-        "name": "Gas target"
-      },
-      "pulse_threshold": {
-        "name": "Pulse threshold"
       }
     }
   }

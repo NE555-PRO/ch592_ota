@@ -58,23 +58,6 @@
       },
       "abort_ota": {
         "name": "取消 OTA"
-      },
-      "write_gas": {
-        "name": "写入燃气值"
-      },
-      "write_threshold": {
-        "name": "写入脉冲阈值"
-      },
-      "cancel_pending": {
-        "name": "取消待写入"
-      }
-    },
-    "number": {
-      "gas_target": {
-        "name": "待写入燃气值"
-      },
-      "pulse_threshold": {
-        "name": "脉冲阈值"
       }
     }
   }
