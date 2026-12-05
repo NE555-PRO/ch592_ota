@@ -1,3 +1,63 @@
+# 0.6.31
+
+中文：回滚 0.6.30 的传感器并入。职责定案：本集成只做 OTA；温湿度、电量、固件版本文本由 HA 核心 BTHome 集成负责。保留准确的设备型号名 `CH592 BLE Temp/Hum Sensor`。广播解析仍读取 BTHome 0x53 版本号，用于 update 实体判断已装版本（OTA 元数据，不建传感器实体）。
+
+English: revert the 0.6.30 sensor merge. Division of labor: this integration is OTA-only; temperature, humidity, battery and the version text stay in the core BTHome integration. Keep the accurate model name `CH592 BLE Temp/Hum Sensor`. The BTHome 0x53 version is still parsed for the update entity's installed version (OTA metadata, no sensor entities).
+
+# 0.6.30
+
+中文：（0.6.31 已回滚）把 BTHome 温度（0x02）、湿度（0x03）、电量（0x01）并入本集成并建传感器实体。实测解析正确，但按职责划分要求回滚，数据交给核心 BTHome。
+
+English: (reverted in 0.6.31) merged BTHome temperature (0x02), humidity (0x03) and battery (0x01) into this integration as sensors. Parsing verified correct, but reverted per the division-of-labor requirement; data belongs to core BTHome.
+
+# 0.6.29
+
+中文：修正手动添加下拉的 `vol.In` 字典方向（键=提交值、值=显示标签），修复提交时报 MAC 格式错误；配置页文案"燃气表"改为"温湿度计"。
+
+English: fix the `vol.In` orientation in the manual-add dropdown (key = submitted value, value = label), which caused MAC validation errors on submit; replace the leftover gas-meter wording.
+
+# 0.6.28
+
+中文：手动添加下拉同时列出无名的 BTHome 广播（按地址显示），解决 ESPHome 代理不转发扫描响应时下拉为空的问题。
+
+English: the manual-add dropdown also lists nameless BTHome advertisements (by address) for proxies that drop the scan response.
+
+# 0.6.27
+
+中文：蓝牙发现匹配器改用 0xFCD2 服务数据——ESPHome 代理只转发 ADV 包、不合并扫描响应，设备名到不了 HA，名称匹配无法触发。副作用：其它 BTHome 设备也可能触发本集成的发现卡片（确认页显示设备名/MAC，可忽略）。
+
+English: discovery now matches BTHome 0xFCD2 service data because ESPHome proxies forward the ADV packet without the scan response, so name matchers never fire. Side effect: other BTHome devices may also raise this integration's discovery card (the confirm page shows name/MAC; ignore as needed).
+
+# 0.6.26
+
+中文：下拉改用 `async_discovered_service_info` 构建（HA 2025.11 无 `async_discovered_devices`，该 API 才可用）。
+
+English: build the dropdown from `async_discovered_service_info` (the API available on HA 2025.11; `async_discovered_devices` does not exist there).
+
+# 0.6.25
+
+中文：`async_discovered_devices` 防御性导入，修复旧版 HA 上 config_flow 导入崩溃导致的 "Invalid handler specified"。
+
+English: defensive import of `async_discovered_devices`, fixing the config-flow crash ("Invalid handler specified") on older HA cores.
+
+# 0.6.24
+
+中文：发现匹配器增加 `name`（部分代理把名字放在 name 字段而非 local_name）。补版本号，确保 HACS 识别更新（0.6.23 仅版本号）。
+
+English: add a `name` matcher (some proxies expose the name via `name` rather than `local_name`). Bumps after 0.6.23 (version-only) so HACS detects the update.
+
+# 0.6.23
+
+中文：仅版本号更新，修复 HACS 按 manifest 版本判断更新导致的"更新了但没生效"。
+
+English: version bump only; HACS decides updates by manifest version, so "updated" without a bump fetched nothing.
+
+# 0.6.22（fork 适配）
+
+中文：本 fork 面向 CH592F 温湿度计：关闭 `auto_install_on_ota_mode` 默认值、移除燃气表固件 manifest 源；删除燃气/阈值专属 UI 与服务（number 平台、写入/取消按钮、`set_gas`/`set_threshold`/`cancel` 服务及相关翻译）。新增蓝牙自动发现（本地名/服务数据匹配 + 确认页）。OTA 引擎（协议 6/7、分片、唤醒）保持上游不变。
+
+English: fork adaptation for the CH592F temp/hum sensor: `auto_install_on_ota_mode` off by default, gas-firmware manifest source removed; gas/threshold UI and services deleted (number platform, write/cancel buttons, `set_gas`/`set_threshold`/`cancel` services and translations). Added Bluetooth discovery (name/service-data matchers + confirm step). The OTA engine (protocols 6/7, chunking, wake-up) is unchanged from upstream.
+
 # 0.6.20
 
 1.5.5 / HA0.6.20：显式点击更新或写值时，在连接前清除本设备在ESPHome代理的旧主机服务表，避免普通模式和OTA模式切换时因缓存失配浪费一轮广播；保留能力读取和异常缓存重试。此优化位于HA，固件仅更新版本号。计量、光照、采样、休眠、电量及约每分钟300毫秒普通广播不变，完整镜像写入和CRC校验不变。双构建、固件故障测试和84项HA回归通过；1.5.4→1.5.5实体OTA已成功：成功轮122.8秒，等待唤醒72.745秒（4次尝试）、连接4.926秒、擦除1.125秒、上传37.480秒、完整CRC1.330秒、END0.144秒、重启确认5.003秒。HA确认1.5.5、100%、OTA关闭，燃气22.52m³保留，普通广播恢复。此前一轮180.2秒唤醒超时，未进入擦写，随后重试成功；不能把成功轮较短耗时等同为整体可靠性或提速保证。未测功耗。仅公开OTA镜像，完整烧录包仅本地。
