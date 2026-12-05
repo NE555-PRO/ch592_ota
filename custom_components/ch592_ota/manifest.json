@@ -3,6 +3,7 @@
   "name": "CH592 OTA",
   "codeowners": [],
   "config_flow": true,
+  "bluetooth": [{"local_name": "CH592 TempHum"}],
   "dependencies": [
     "bluetooth",
     "bluetooth_adapters"

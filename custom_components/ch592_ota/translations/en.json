@@ -9,6 +9,10 @@
           "name": "Device name",
           "firmware": "Firmware path (under /config)"
         }
+      },
+      "confirm": {
+        "title": "CH592 device discovered",
+        "description": "Discovered {name} ({address}). Submit to finish setup; firmware updates then live on the device page."
       }
     },
     "error": {

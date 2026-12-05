@@ -9,6 +9,10 @@
           "name": "设备名称",
           "firmware": "固件路径（位于 /config 下）"
         }
+      },
+      "confirm": {
+        "title": "发现 CH592 设备",
+        "description": "发现 {name}（{address}）。点击提交完成添加，之后在设备页点\"固件-更新\"即可升级。"
       }
     },
     "error": {

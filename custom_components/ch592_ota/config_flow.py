@@ -1,4 +1,9 @@
-"""Config flow for the CH592 OTA integration."""
+"""Config flow for the CH592 OTA integration.
+
+Supports bluetooth auto-discovery (the device broadcasts as
+"CH592 TempHum") and a dropdown of already-seen devices, so the MAC
+no longer has to be typed by hand.
+"""
 
 from __future__ import annotations
 
@@ -7,6 +12,7 @@ import re
 import voluptuous as vol
 
 from homeassistant import config_entries
+from homeassistant.components.bluetooth import async_discovered_devices
 from homeassistant.const import CONF_ADDRESS, CONF_NAME
 from homeassistant.core import callback
 
@@ -21,6 +27,21 @@ from .const import (
 )
 
 MAC_RE = re.compile(r"^([0-9A-F]{2}:){5}[0-9A-F]{2}$")
+DEVICE_NAME_PREFIX = "CH592"
+
+
+def _candidate_devices(hass) -> dict[str, str]:
+    """Map "name (address)" -> address for every seen CH592 advertisement."""
+    found: dict[str, str] = {}
+    try:
+        devices = async_discovered_devices(hass)
+    except Exception:  # noqa: BLE001 - bluetooth adapters may be missing
+        return found
+    for dev in devices:
+        name = dev.name or ""
+        if name.startswith(DEVICE_NAME_PREFIX):
+            found[f"{name} ({dev.address.upper()})"] = dev.address.upper()
+    return found
 
 
 class Ch592OtaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
@@ -28,35 +49,68 @@ class Ch592OtaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     VERSION = 1
 
+    def __init__(self) -> None:
+        self._discovered_address: str | None = None
+        self._discovered_name: str = DEFAULT_DEVICE_NAME
+
+    def _create_entry(self, address: str, name: str, firmware: str):
+        return self.async_create_entry(
+            title=name,
+            data={CONF_ADDRESS: address},
+            options={CONF_FIRMWARE: firmware},
+        )
+
     async def async_step_user(self, user_input=None):
         errors: dict[str, str] = {}
+        candidates = _candidate_devices(self.hass)
 
         if user_input is not None:
-            address = user_input[CONF_ADDRESS].strip().upper()
+            address = str(user_input[CONF_ADDRESS]).strip().upper()
+            name = user_input.get(CONF_NAME, "").strip() or DEFAULT_DEVICE_NAME
+            firmware = user_input.get(CONF_FIRMWARE, "").strip() or DEFAULT_FIRMWARE
             if not MAC_RE.match(address):
                 errors["base"] = "invalid_address"
             else:
                 await self.async_set_unique_id(address)
                 self._abort_if_unique_id_configured()
-                return self.async_create_entry(
-                    title=user_input.get(CONF_NAME, "").strip() or DEFAULT_DEVICE_NAME,
-                    data={CONF_ADDRESS: address},
-                    options={
-                        CONF_FIRMWARE: user_input.get(CONF_FIRMWARE, "").strip()
-                        or DEFAULT_FIRMWARE
-                    },
-                )
+                return self._create_entry(address, name, firmware)
+
+        schema: dict[vol.Marker, type] = {}
+        if candidates:
+            schema[vol.Required(CONF_ADDRESS)] = vol.In(candidates)
+        else:
+            schema[vol.Required(CONF_ADDRESS)] = str
+        schema[vol.Optional(CONF_NAME, default=DEFAULT_DEVICE_NAME)] = str
+        schema[vol.Optional(CONF_FIRMWARE, default=DEFAULT_FIRMWARE)] = str
 
         return self.async_show_form(
             step_id="user",
-            data_schema=vol.Schema(
-                {
-                    vol.Required(CONF_ADDRESS): str,
-                    vol.Optional(CONF_NAME, default=DEFAULT_DEVICE_NAME): str,
-                    vol.Optional(CONF_FIRMWARE, default=DEFAULT_FIRMWARE): str,
-                }
-            ),
+            data_schema=vol.Schema(schema),
             errors=errors,
+            description_placeholders={"devices": "\n".join(candidates) or "-"},
+        )
+
+    async def async_step_bluetooth(self, discovery_info):
+        """HA saw a CH592 TempHum advertisement: offer one-click setup."""
+        address = discovery_info.address.upper()
+        await self.async_set_unique_id(address)
+        self._abort_if_unique_id_configured()
+        self._discovered_address = address
+        self._discovered_name = discovery_info.name or DEFAULT_DEVICE_NAME
+        return await self.async_step_confirm()
+
+    async def async_step_confirm(self, user_input=None):
+        if user_input is not None:
+            assert self._discovered_address
+            return self._create_entry(
+                self._discovered_address, self._discovered_name, DEFAULT_FIRMWARE
+            )
+        return self.async_show_form(
+            step_id="confirm",
+            description_placeholders={
+                "name": self._discovered_name,
+                "address": self._discovered_address or "",
+            },
         )
 
     @staticmethod
