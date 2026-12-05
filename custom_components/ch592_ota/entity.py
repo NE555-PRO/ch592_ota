@@ -18,6 +18,6 @@ def build_device_info(coordinator: Ch592OtaCoordinator) -> DeviceInfo:
         connections={(CONNECTION_BLUETOOTH, coordinator.address)},
         name=coordinator.entry.title,
         manufacturer="WCH",
-        model="CH592 BLE Gas Meter",
+        model="CH592 BLE Temp/Hum Sensor",
         sw_version=coordinator.data.get("firmware_version"),
     )
