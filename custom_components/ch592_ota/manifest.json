@@ -3,7 +3,7 @@
   "name": "CH592 OTA",
   "codeowners": [],
   "config_flow": true,
-  "bluetooth": [{"local_name": "CH592 TempHum"}, {"name": "CH592 TempHum"}],
+  "bluetooth": [{"service_data": "0000fcd2-0000-1000-8000-00805f9b34fb"}, {"local_name": "CH592 TempHum"}, {"name": "CH592 TempHum"}],
   "dependencies": [
     "bluetooth",
     "bluetooth_adapters"
@@ -13,5 +13,5 @@
   "requirements": [
     "bleak-retry-connector>=3.0.0"
   ],
-  "version": "0.6.26"
+  "version": "0.6.27"
 }
