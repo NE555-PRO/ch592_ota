@@ -13,9 +13,10 @@ import voluptuous as vol
 
 from homeassistant import config_entries
 try:
-    from homeassistant.components.bluetooth import async_discovered_devices
-except ImportError:  # older HA core: no discovery dropdown, manual MAC only
-    async_discovered_devices = None
+    # HA >= 2025.12 removed nothing; 2025.11 has this but not async_discovered_devices
+    from homeassistant.components.bluetooth import async_discovered_service_info
+except ImportError:  # very old HA core: no discovery dropdown, manual MAC only
+    async_discovered_service_info = None
 from homeassistant.const import CONF_ADDRESS, CONF_NAME
 from homeassistant.core import callback
 
@@ -36,16 +37,16 @@ DEVICE_NAME_PREFIX = "CH592"
 def _candidate_devices(hass) -> dict[str, str]:
     """Map "name (address)" -> address for every seen CH592 advertisement."""
     found: dict[str, str] = {}
-    if async_discovered_devices is None:
+    if async_discovered_service_info is None:
         return found
     try:
-        devices = async_discovered_devices(hass)
+        infos = async_discovered_service_info(hass)
     except Exception:  # noqa: BLE001 - bluetooth adapters may be missing
         return found
-    for dev in devices:
-        name = dev.name or ""
+    for si in infos:
+        name = si.name or si.local_name or ""
         if name.startswith(DEVICE_NAME_PREFIX):
-            found[f"{name} ({dev.address.upper()})"] = dev.address.upper()
+            found[f"{name} ({si.address.upper()})"] = si.address.upper()
     return found
 
 
