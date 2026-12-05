@@ -44,6 +44,15 @@
       },
       "ota_progress": {
         "name": "OTA 进度"
+      },
+      "temperature": {
+        "name": "温度"
+      },
+      "humidity": {
+        "name": "湿度"
+      },
+      "battery": {
+        "name": "电量"
       }
     },
     "update": {

@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 from homeassistant.components.sensor import (
+    SensorDeviceClass,
     SensorEntity,
     SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import PERCENTAGE
+from homeassistant.const import PERCENTAGE, UnitOfTemperature
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -24,6 +25,9 @@ async def async_setup_entry(
     coordinator: Ch592OtaCoordinator = entry.runtime_data
     async_add_entities(
         [
+            Ch592TemperatureSensor(coordinator, entry),
+            Ch592HumiditySensor(coordinator, entry),
+            Ch592BatterySensor(coordinator, entry),
             Ch592FirmwareVersionSensor(coordinator, entry),
             Ch592OtaStatusSensor(coordinator, entry),
             Ch592OtaProgressSensor(coordinator, entry),
@@ -151,3 +155,74 @@ class Ch592OtaProgressSensor(Ch592OtaEntity):
             "total": self.coordinator.data.get("total"),
         }
 
+
+class Ch592TemperatureSensor(Ch592OtaEntity):
+    """Temperature from BTHome object 0x02 (0.01 degC resolution)."""
+
+    _attr_translation_key = "temperature"
+    _attr_device_class = SensorDeviceClass.TEMPERATURE
+    _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_suggested_display_precision = 2
+    _attr_icon = "mdi:thermometer"
+
+    def __init__(self, coordinator, entry) -> None:
+        super().__init__(coordinator, entry)
+        self._attr_unique_id = f"{self._address}_temperature"
+
+    @property
+    def available(self) -> bool:
+        return self.coordinator.data.get("temperature") is not None
+
+    @property
+    def native_value(self) -> float | None:
+        value = self.coordinator.data.get("temperature")
+        return float(value) if value is not None else None
+
+
+class Ch592HumiditySensor(Ch592OtaEntity):
+    """Humidity from BTHome object 0x03 (0.01 % resolution)."""
+
+    _attr_translation_key = "humidity"
+    _attr_device_class = SensorDeviceClass.HUMIDITY
+    _attr_native_unit_of_measurement = PERCENTAGE
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_suggested_display_precision = 2
+    _attr_icon = "mdi:water-percent"
+
+    def __init__(self, coordinator, entry) -> None:
+        super().__init__(coordinator, entry)
+        self._attr_unique_id = f"{self._address}_humidity"
+
+    @property
+    def available(self) -> bool:
+        return self.coordinator.data.get("humidity") is not None
+
+    @property
+    def native_value(self) -> float | None:
+        value = self.coordinator.data.get("humidity")
+        return float(value) if value is not None else None
+
+
+class Ch592BatterySensor(Ch592OtaEntity):
+    """Battery percentage from BTHome object 0x01."""
+
+    _attr_translation_key = "battery"
+    _attr_device_class = SensorDeviceClass.BATTERY
+    _attr_native_unit_of_measurement = PERCENTAGE
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_suggested_display_precision = 0
+    _attr_icon = "mdi:battery"
+
+    def __init__(self, coordinator, entry) -> None:
+        super().__init__(coordinator, entry)
+        self._attr_unique_id = f"{self._address}_battery"
+
+    @property
+    def available(self) -> bool:
+        return self.coordinator.data.get("battery") is not None
+
+    @property
+    def native_value(self) -> int | None:
+        value = self.coordinator.data.get("battery")
+        return int(value) if value is not None else None
