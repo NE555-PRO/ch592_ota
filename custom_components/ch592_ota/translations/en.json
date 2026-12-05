@@ -44,15 +44,6 @@
       },
       "ota_progress": {
         "name": "OTA progress"
-      },
-      "temperature": {
-        "name": "Temperature"
-      },
-      "humidity": {
-        "name": "Humidity"
-      },
-      "battery": {
-        "name": "Battery"
       }
     },
     "update": {

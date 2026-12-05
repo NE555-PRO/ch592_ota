@@ -140,14 +140,6 @@ def parse_bthome_fields(service_info: BluetoothServiceInfoBleak) -> dict[str, ob
                 fields["version"] = value.decode("utf-8").rstrip("\x00")
             except UnicodeDecodeError:
                 pass
-        elif object_id == 0x01 and len(value) == 1:
-            fields["battery"] = int(value[0])
-        elif object_id == 0x02 and len(value) == 2:
-            fields["temperature"] = (
-                int.from_bytes(value, "little", signed=True) / 100
-            )
-        elif object_id == 0x03 and len(value) == 2:
-            fields["humidity"] = int.from_bytes(value, "little") / 100
         elif object_id == 0x4B and len(value) == 3:
             fields["gas"] = int.from_bytes(value, "little")
         elif object_id == 0x4C and len(value) == 4:

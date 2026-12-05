@@ -194,12 +194,6 @@ class Ch592OtaCoordinator:
                 self._ota_ready.clear()
             version = fields.get("version")
             gas = fields.get("gas")
-            changed = False
-            for key in ("temperature", "humidity", "battery"):
-                value = fields.get(key)
-                if value is not None and self.data.get(key) != value:
-                    self.data[key] = value
-                    changed = True
             if gas is not None:
                 self.data["gas_value"] = int(gas)  # type: ignore[arg-type]
             if version is not None:
@@ -222,7 +216,7 @@ class Ch592OtaCoordinator:
                 self.data["ads"] = int(self.data["ads"]) + 1
                 self.data["last_seen"] = datetime.now(UTC)
                 self._notify()
-            elif gas is not None or changed:
+            elif gas is not None:
                 self._notify()
 
         # Throttled refresh so the diagnostic attributes stay current.
